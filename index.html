@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#8ce0fd">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; worker-src 'self' blob:; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ABC 奇妙岛 · 家庭版</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#9be5ff;font-family:system-ui,"PingFang SC",sans-serif;color:#104677}
+main{min-height:100vh;min-height:100svh;display:grid;place-items:center;position:relative;isolation:isolate;overflow:hidden;padding:max(16px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));background:radial-gradient(60% 38% at 51% 51%,#e8ffff,transparent),linear-gradient(#62ceff 0%,#bcf4ff 56%,#efffef 70%,#60deea 70%,#18bddc 96%)}
+main:before,main:after{content:"";position:absolute;z-index:-1;width:37vmin;height:9vmin;background:#fff9;border-radius:40vmin;top:17%;left:-8vmin;box-shadow:6vmin -5vmin 0 -1vmin #fffa,17vmin 3vmin 0 -2vmin #fff8,75vw 49vh 0 -4vmin #fffb,42vw 68vh 0 -4vmin #fff9,22vw 64vh 0 -4vmin #fff9}
+main:after{top:8%;left:auto;right:-8vmin;transform:scale(.68)}
+section{background:#fbfeff;width:min(388px,100%);border-radius:36px;border:4px solid white;padding:28px 25px 18px;box-shadow:0 7px 0 #80d8f8,0 16px 34px #00639926;text-align:center}
+.tag{display:inline-flex;align-items:end;justify-content:center;gap:7px;margin:0 0 14px}
+.tag b{width:49px;height:49px;font:900 31px/49px ui-rounded,system-ui,sans-serif;color:#fff;border-radius:16px;background:#ff8365;transform:rotate(-10deg);box-shadow:inset 0 -4px 0 #ba4a2830;text-shadow:0 2px 0 #00385530}
+.tag b:nth-child(2){transform:translateY(-6px);background:#ffc133}
+.tag b:last-child{transform:rotate(10deg);background:#19c6ae}
+h1{font-size:28px;line-height:1.28;margin:0 0 5px;color:#12528c}p{margin:0 0 22px;font-size:15px;color:#446985;line-height:1.55}
+button,input{font:inherit}input[type=password],input[type=text]{width:100%;height:53px;background:#f3fbff;color:#104677;border:2px solid #b6e1ee;border-radius:16px;outline:none;padding:0 12px;font-size:17px;text-align:center}
+input:focus{border-color:#008dc9;box-shadow:0 0 0 3px #1cb6f726}input::placeholder{color:#577991}
+label{display:flex;align-items:center;gap:6px;padding:12px 0 16px;justify-content:center;font-size:15px;font-weight:550;cursor:pointer}
+input[type=checkbox]{accent-color:#0789c8;width:20px;height:20px;margin:0}
+button{cursor:pointer;width:100%;font-size:19px;font-weight:750;color:white;min-height:54px;border:none;border-radius:19px;background:linear-gradient(#0aabed,#047bd2);box-shadow:0 4px 0 #0660af;padding:10px 8px}
+button:active{transform:translateY(2px)}button:disabled{opacity:.68}
+#note{font-size:14px;font-weight:530;color:#346381;margin-top:16px;min-height:22px;line-height:1.55}#note[data-error]{color:#a23219}
+[hidden]{display:none!important}
+@media(max-height:503px){section{padding:16px 22px 12px}.tag{display:none}h1{font-size:23px}p{margin-bottom:10px}label{padding:9px}#note{margin-top:10px}}
+</style></head>
+<body><main><section>
+<div class="tag" aria-hidden="true"><b>A</b><b>B</b><b>C</b></div>
+<h1>奇妙岛家庭版</h1>
+<p id="hint">请家长输入家庭口令</p>
+<form id="open" hidden autocomplete="off">
+<input id="code" aria-label="家庭口令" type="password" maxlength="80" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="characters" placeholder="粘贴或输入家庭口令" enterkeyhint="go" required>
+<label><input id="keep" type="checkbox" checked>记住这台设备</label>
+<button id="enter" type="submit">进入奇妙岛</button></form>
+<button id="retry" hidden>重新加载</button>
+<div id="note" role="status" aria-live="polite">正在准备小岛…</div>
+<noscript>请用支持 JavaScript 的浏览器打开。</noscript>
+</section></main>
+<script>
+(async()=>{
+'use strict';
+const config={"handle":"a014f10c4844d7ce8b019572","salt":"dWxuHYuCx2L2dQBbkn92qQ==","rounds":650000,"wrap":"3gbt41NyZe3sXf5KcrsKFqNmgR0lrxEhDZesUlDjqjaKDyHfeChIkrio8/We7hlHASizNUd98+8MIzTi","release":121,"gzip":{"file":"core-gz.bin?id=e722df581ceeb64d5945","digest":"e722df581ceeb64d5945f7b4032a48f769ab47796f912572bceb9ffe7181b9a2"},"plain":{"file":"core-raw.bin?id=9ae32da86e865f855110","digest":"9ae32da86e865f855110091317813a753ee50c509bb739f5eae5557ae6161f21"}};
+const $=s=>document.getElementById(s),pin=$('code'),keep=$('keep'),form=$('open'),retry=$('retry');
+const tell=(x,e=false)=>{$('note').textContent=x;$('note').toggleAttribute('data-error',e)};
+const base=new URL('./',location.href),scope=base.pathname;
+const keyId=config.handle,bytes=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),encode=t=>new TextEncoder().encode(t);
+const quiet=(promise,ms=4000)=>Promise.race([promise.catch(()=>null),new Promise(r=>setTimeout(()=>r(null),ms))]);
+const channel='island.family.'+scope;
+function saved(mode,value){
+ return new Promise((ok,fail)=>{
+  const req=indexedDB.open(channel,1);
+  req.onblocked=req.onerror=()=>fail();
+  req.onupgradeneeded=()=>req.result.createObjectStore('access');
+  req.onsuccess=()=>{
+   const db=req.result;
+   try{
+    const tx=db.transaction('access',mode==='get'?'readonly':'readwrite'),s=tx.objectStore('access');
+    const result=mode==='get'?s.get(keyId):mode==='put'?s.put(value,keyId):s.clear();
+    tx.oncomplete=()=>{db.close();ok(mode==='get'?result.result:true)};
+    tx.onabort=tx.onerror=()=>{db.close();fail()}
+   }catch(e){db.close();fail()}
+  }
+ })
+}
+const unpack=async(key,data,tag)=>new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:encode(tag)},key,data.subarray(12)));
+async function unlock(text){
+ const tmp=encode(text.normalize('NFKC').replace(/[-\s‐‑–—]/g,'').toUpperCase());
+ const k=await crypto.subtle.importKey('raw',tmp,'PBKDF2',false,['deriveKey']);tmp.fill(0);
+ const secret=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes(config.salt),hash:'SHA-256',iterations:config.rounds},k,{name:'AES-GCM',length:256},false,['decrypt']);
+ const raw=await unpack(secret,bytes(config.wrap),'abc/key/'+keyId);
+ try{return await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt','encrypt'])}finally{raw.fill(0)}
+}
+const zipped=typeof DecompressionStream==='function',info=zipped?config.gzip:config.plain;
+const addr=new URL(info.file,base).href;
+const coreStore='abc.shell.'+scope;
+const hex=a=>Array.from(new Uint8Array(a),n=>n.toString(16).padStart(2,'0')).join('');
+async function readCore(k){
+ const c=await quiet(caches.open(coreStore));
+ let r=c&&await quiet(c.match(addr));
+ for(let i=0;i<2;i++){
+  try{
+   if(!r){
+    const ctr=new AbortController(),tm=setTimeout(()=>ctr.abort(),25000);
+    try{
+     r=await fetch(addr,{mode:'same-origin',credentials:'omit',redirect:'error',cache:'no-store',signal:ctr.signal});
+     if(!r.ok)throw Error('Unavailable');
+     const buf=await r.arrayBuffer();
+     r=new Response(buf);
+    }finally{clearTimeout(tm)}
+   }
+   const a=new Uint8Array(await r.arrayBuffer());
+   if(hex(await crypto.subtle.digest('SHA-256',a))!==info.digest)throw Error('Incomplete');
+   let body=await unpack(k,a,'abc/core/'+config.release+(zipped?'/gz':'/raw'));
+   if(zipped)body=new Uint8Array(await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+   if(c&&!(await quiet(c.match(addr))))await quiet(c.put(addr,new Response(a)));
+   return new TextDecoder().decode(body);
+  }catch(e){
+   if(e?.name==='OperationError'||i===1)throw e;
+   if(c)await quiet(c.delete(addr));r=null
+  }
+ }
+}
+const change=async()=>{
+ const ok=await quiet(saved('clear'));
+ if(!ok&&remembered)throw Error('storage');
+ try{const bc=new BroadcastChannel(channel);bc.postMessage('lock');bc.close()}catch{}
+ location.reload()
+};
+let busy=false,remembered=false;
+async function launch(key,stored){
+ form.hidden=true;$('hint').textContent='正在打开奇妙岛';tell('正在校验游戏…');
+ try{
+  const html=await readCore(key);
+  if(!html.startsWith('<!doctype html>'))throw Error('invalid');
+  if(!stored&&keep.checked){
+   remembered=!!await quiet(saved('put',key));
+   if(!remembered){tell('本次可以玩，下次打开需再输入口令。');await new Promise(r=>setTimeout(r,1500))}
+  }else if(!stored){await quiet(saved('clear'))}
+  const api=Object.freeze({
+   open:unpack.bind(null,key),remembered,forget:change,tell,
+   async seal(data,tag){
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const a=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:encode(tag)},key,data);
+    const out=new Uint8Array(12+a.byteLength);out.set(iv);out.set(new Uint8Array(a),12);return out
+   }
+  });
+  Object.defineProperty(window,'__isleSession',{value:api,configurable:true});
+  try{let bc=new BroadcastChannel(channel);bc.onmessage=e=>{if(e.data==='lock')location.reload()}}catch{}
+  pin.value='';
+  document.open();document.write(html);document.close()
+ }catch(e){
+  busy=false;retry.hidden=false;
+  if(e?.name==='OperationError'){$('hint').textContent='请重新输入家庭口令';form.hidden=false;tell('本机授权已失效，请重新解锁。',true)}
+  else tell('游戏未能完整加载，请联网后重试。',true)
+ }
+}
+function signIn(){
+ $('hint').textContent='请家长输入家庭口令';form.hidden=false;tell('口令只在本机验证');
+}
+retry.onclick=()=>location.reload();
+form.onsubmit=async e=>{
+ e.preventDefault();if(busy)return;
+ busy=true;$('enter').disabled=true;tell('正在验证口令…');
+ let k;
+ try{k=await unlock(pin.value)}
+ catch{busy=false;$('enter').disabled=false;pin.select();tell('口令不对，请检查后再试。',true);return}
+ pin.value='';$('enter').disabled=false;
+ await launch(k,false)
+};
+if(!globalThis.crypto?.subtle||!globalThis.isSecureContext){tell('请通过原网址，用新版浏览器打开。',true);return}
+if(navigator.serviceWorker)navigator.serviceWorker.register('./isles-sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
+const key=await quiet(saved('get'));
+if(key&&key.type==='secret'&&!key.extractable){remembered=true;await launch(key,true)}else signIn();
+})().catch(()=>{const n=document.getElementById('note');if(n)n.textContent='请刷新重试，或换用系统浏览器。'});
+</script></body></html>
